@@ -1,0 +1,101 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ has finitely many positive integer parts in weakly decreasing order. The empty partition is included. For comparisons at all positive indices, take missing parts to be zero. Its conjugate satisfies $\\lambda'_j=\\#\\{i\\mid 1\\le i\\le r,\\ \\lambda_i\\ge j\\}$. A partition is parity self-conjugate if",
+      "id": "partition-domain",
+      "lean_fragment": "private def crimIsPartition (p : List ℕ) : Prop :=\n  p.Pairwise (fun a b => b ≤ a) ∧ ∀ a ∈ p, 0 < a\n\n-- Coordinates are numbered from zero, with absent parts equal to zero.\nprivate def crimPart (p : List ℕ) (i : ℕ) : ℕ :=\n  (p[i]?).getD 0\n\nprivate def crimConjugate (p : List ℕ) : List ℕ :=\n  (List.range (crimPart p 0)).map\n    (fun j => (p.filter (fun a => decide (j < a))).length)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A partition $\\lambda=[\\lambda_1,\\ldots,\\lambda_r]$ has finitely many positive integer parts in weakly decreasing order. The empty partition is included. For comparisons at all positive indices, take missing parts to be zero. Its conjugate satisfies $\\lambda'_j=\\#\\{i\\mid 1\\le i\\le r,\\ \\lambda_i\\ge j\\}$. A partition is parity self-conjugate if\n$$\n\\lambda_j\\equiv\\lambda'_j\\pmod 2\\qquad\\text{for every }j\\ge 1.\n$$",
+      "id": "parity-self-conjugacy",
+      "lean_fragment": "-- Coordinates are numbered from zero, with absent parts equal to zero.\nprivate def crimPart (p : List ℕ) (i : ℕ) : ℕ :=\n  (p[i]?).getD 0\n\nprivate def crimConjugate (p : List ℕ) : List ℕ :=\n  (List.range (crimPart p 0)).map\n    (fun j => (p.filter (fun a => decide (j < a))).length)\n\nprivate def crimParitySelfConjugate (p : List ℕ) : Prop :=\n  ∀ i : ℕ, crimPart p i % 2 = crimPart (crimConjugate p) i % 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In CRIM (Column-Row Impartial Merge), a move deletes any one row or column from the Young diagram and closes the gap. Column deletion is row deletion on the conjugate followed by conjugation. Under normal play, the player with no legal move loses. A position is in $N$ if the next player can guarantee a win.",
+      "id": "normal-play-crim",
+      "lean_fragment": "-- A row move deletes one part.\nprivate def crimRowMoves (p : List ℕ) : List (List ℕ) :=\n  List.rec [] (fun a tail rest => tail :: rest.map (a :: ·)) p\n\nprivate def crimMoves (p : List ℕ) : List (List ℕ) :=\n  crimRowMoves p ++ (crimRowMoves (crimConjugate p)).map crimConjugate\n\n-- Each legal move removes at least one cell from a partition.\n-- Fuel equal to the total cell count suffices for normal-play evaluation.\nprivate def crimWinningAtFuel : ℕ → List ℕ → Bool :=\n  Nat.rec (motive := fun _ => List ℕ → Bool)\n    (fun _ => false)\n    (fun _ previous p => (crimMoves p).any (fun q => !(previous q)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a nonempty partition $\\lambda$, its Durfee length $d=d(\\lambda)$ is the greatest positive integer with $d\\le\\lambda_d$. Given a nonempty partition $\\mu=[\\mu_1,\\ldots,\\mu_k]$, the stack $\\lambda\\triangleleft\\mu$ is defined when $d+k\\le r$, $\\lambda_{d+i}=d$ for every $1\\le i\\le k$, and $\\lambda_d\\ge d+\\mu_1$. The resulting partition is\n$$\n[\\lambda_1,\\ldots,\\lambda_d,\\lambda_{d+1}+\\mu_1,\\ldots,\\lambda_{d+k}+\\mu_k,\\lambda_{d+k+1},\\ldots,\\lambda_r].\n$$\nThe source extends this associative operation to multiple partitions. A self-conjugate hook is $\\Gamma_{m,m}=[m,1^{m-1}]$ with $m\\ge 1$, where $1^{m-1}$ denotes $m-1$ copies of the part 1. An odd self-conjugate hook has odd $m$. The last factor is the one-cell partition.",
+      "id": "defined-odd-hook-stack",
+      "lean_fragment": "-- The list consists of the side lengths of the outer hooks, in order.\n-- Its empty case represents the final one-cell partition.\n-- A hook has Durfee length one. The inner part must fit into its tail\n-- of ones, and its maximum row length must be strictly less than m.\nprivate def crimOddHookStack : List ℕ → Option (List ℕ) :=\n  List.rec (motive := fun _ => Option (List ℕ)) (some [1])\n    (fun m _ innerResult =>\n      match innerResult with\n      | none => none\n      | some inner =>\n        if m % 2 = 1 ∧ inner.length < m ∧ crimPart inner 0 < m then\n          some (m :: (inner.map (fun a => a + 1) ++\n            List.replicate (m - 1 - inner.length) 1))\n        else none)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture 9 asserts that every parity self-conjugate partition $\\lambda$ is a winning position in CRIM under normal play if and only if it is a stack of odd self-conjugate hooks and $[1]$.\n\nMore explicitly, within the parity self-conjugate partitions,\n$$\n\\lambda\\in N\\quad\\Longleftrightarrow\\quad\n\\exists s\\in\\mathbb{Z}_{\\ge 0},\\ m_1,\\ldots,m_s\\ \\text{positive odd integers},\\quad\n\\lambda=\\Gamma_{m_1,m_1}\\triangleleft\\cdots\\triangleleft\\Gamma_{m_s,m_s}\\triangleleft[1],\n$$\nwhere the stack must be defined. For $s=0$ the right-hand partition is $[1]$.\n\nThe authors report verification for partitions of size at most 50.",
+      "id": "conjecture-nine-equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ p : List ℕ, crimIsPartition p → crimParitySelfConjugate p →\n    (crimWinningAtFuel p.sum p = true ↔\n      ∃ hookSizes : List ℕ, crimOddHookStack hookSizes = some p)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-abb75718e35f5ae3b006e2a191143946a8958b7a",
+  "reading": {
+    "en": {
+      "contribution": "The target represents finite partitions by lists and evaluates the game by recursion on a fuel bound given by the number of cells. It encodes the legal stack of odd self-conjugate hooks ending in the one-cell partition as a partial construction.",
+      "credit": "Ina Bašić, Eric Gottlieb and Matjaž Krnc introduced the parity condition and proposed this classification as Conjecture Nine in their June 2026 preprint. The same authors report checking partitions through size fifty and give a conditional implication in Observation Two.",
+      "motivation": "Parity self-conjugacy unifies self-conjugate partitions with partitions in which every part is even and occurs an even number of times. The conjecture seeks a description of the winning positions in this larger family under normal CRIM play.",
+      "statement": "Conjecture 9 asserts that every parity self-conjugate partition $\\lambda$ is a winning position in CRIM under normal play if and only if it is a stack of odd self-conjugate hooks and $[1]$.\n\nMore explicitly, within the parity self-conjugate partitions,\n$$\n\\lambda\\in N\\quad\\Longleftrightarrow\\quad\n\\exists s\\in\\mathbb{Z}_{\\ge 0},\\ m_1,\\ldots,m_s\\ \\text{positive odd integers},\\quad\n\\lambda=\\Gamma_{m_1,m_1}\\triangleleft\\cdots\\triangleleft\\Gamma_{m_s,m_s}\\triangleleft[1],\n$$\nwhere the stack must be defined. For $s=0$ the right-hand partition is $[1]$.\n\nThe authors report verification for partitions of size at most 50.",
+      "title": "Winning parity self-conjugate partitions in CRIM (Conjecture 9)"
+    },
+    "zh": {
+      "contribution": "形式化以自然数列表表示有限分拆，按总格数为递归提供足够步数，计算正常玩法的输赢。用部分运算描述末尾为单格分拆的奇数边长自共轭钩形叠置。",
+      "credit": "Ina Bašić、Eric Gottlieb 与 Matjaž Krnc 提出奇偶自共轭，并在二〇二六年六月预印本中将这一分类列为第九猜想。三位作者报告验证至分拆大小五十，并在观察二中给出有条件的充分方向。",
+      "motivation": "奇偶自共轭把自共轭分拆与部件值和重数均为偶数的分拆纳入同一类别。猜想寻求这个较大类别中正常玩法必胜局面的结构刻画。",
+      "statement": "猜想 9 断言，在 CRIM 的正常玩法下，任意奇偶自共轭分拆 $\\lambda$ 是必胜局面，当且仅当它是若干奇数边长的自共轭钩形与末尾 $[1]$ 的叠置。\n\n具体而言，在奇偶自共轭分拆的范围内，\n$$\n\\lambda\\in N\\quad\\Longleftrightarrow\\quad\n\\exists s\\in\\mathbb{Z}_{\\ge 0},\\ m_1,\\ldots,m_s\\ \\text{均为正奇数},\\quad\n\\lambda=\\Gamma_{m_1,m_1}\\triangleleft\\cdots\\triangleleft\\Gamma_{m_s,m_s}\\triangleleft[1],\n$$\n其中所写的叠置必须有定义。$s=0$ 时右侧分拆即为 $[1]$。\n\n原作者报告已对大小不超过 50 的分拆验证该猜想。",
+      "title": "CRIM 中奇偶自共轭分拆的必胜分类（猜想 9）"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-030708-4C0E-CrimConjectureNineWinningParitySelfConjugatePartitions",
+  "review_scope": {
+    "boundary_cases": "The empty position meets the parity hypothesis and loses with no legal move. With zero additional hooks, the stack is the one-cell partition, which wins by moving to the empty position.",
+    "correspondence": {
+      "conclusion": "Under both hypotheses, the target asserts that the position is winning exactly when some finite list of positive odd hook side lengths produces the position by legal stacking onto a single cell.",
+      "correspondence": "The two implications are the two directions of the Lean biconditional. Cell-count fuel covers every legal continuation, and recursively adding the outermost hook implements the source stack with its fit conditions.",
+      "definitions": "The target uses positive weakly decreasing parts, conjugate column heights, coordinatewise equality of parity, normal CRIM row and column deletion, and the Durfee stack restricted to odd self-conjugate hooks.",
+      "hypotheses": "The outer list must be a partition and must agree in parity with its conjugate at every coordinate. Missing parts have value zero, which implements the all-coordinate comparison with finitary lists.",
+      "reviewer": "site-review-93EW9f55Xvyfzb0Jo9uTofx_hx_Mw_-wRR2FxJfcGkQ",
+      "scope": "The statement covers all finite partition sizes. The reported computation through size fifty and the preceding conditional observation provide context for the independently numbered conjecture.",
+      "source_statement": "Section 5.1 on page 20 asks for the full winning-position classification inside the parity self-conjugate family. Conjecture Nine states the classification in both directions."
+    },
+    "dependencies": "The mathematical comparison uses sections 2.1, 2.2, 2.3, 3 and 5.1 of the same original preprint. The target defines the game and stack internally and imports Mathlib for the list and natural-number operations.",
+    "domains": "Partitions are finite weakly decreasing lists of strictly positive natural parts, with the empty list representing the partition of zero. The hook list is finite and successful construction enforces positive odd sides.",
+    "nonvacuity": "The empty partition and the one-cell partition meet both hypotheses and give different game outcomes. A side-three outer hook stacked onto one cell also gives the valid partition with parts three, two and one.",
+    "preparer": "site-publication-abb75718e35f5ae3b006e2a191143946a8958b7a",
+    "reviewer": "site-review-93EW9f55Xvyfzb0Jo9uTofx_hx_Mw_-wRR2FxJfcGkQ",
+    "source_sha256": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4",
+    "target_digest": "554bc0548dd1d19785a6d0ee12edbcebdff9d9938630c254c15b7e0ef643de57"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ina Bašić",
+      "Eric Gottlieb",
+      "Matjaž Krnc"
+    ],
+    "locator": "Section 5.1, Conjecture 9, printed and PDF page 20.",
+    "path": "README.md",
+    "prior_credit": "Bašić, Gottlieb and Krnc introduce parity self-conjugacy and pose the classification as Conjecture 9. They report verification for partitions of size at most fifty. Observation 2 immediately above gives a conditional result about stacks of odd hooks, under Conjecture 8.",
+    "revision": "abb75718e35f5ae3b006e2a191143946a8958b7a",
+    "sha256": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4"
+  },
+  "source_digest": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4",
+  "sources": {
+    "README.md": {
+      "sha256": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nprivate def crimIsPartition (p : List ℕ) : Prop :=\n  p.Pairwise (fun a b => b ≤ a) ∧ ∀ a ∈ p, 0 < a\n\n-- Coordinates are numbered from zero, with absent parts equal to zero.\nprivate def crimPart (p : List ℕ) (i : ℕ) : ℕ :=\n  (p[i]?).getD 0\n\nprivate def crimConjugate (p : List ℕ) : List ℕ :=\n  (List.range (crimPart p 0)).map\n    (fun j => (p.filter (fun a => decide (j < a))).length)\n\nprivate def crimParitySelfConjugate (p : List ℕ) : Prop :=\n  ∀ i : ℕ, crimPart p i % 2 = crimPart (crimConjugate p) i % 2\n\n-- A row move deletes one part.\nprivate def crimRowMoves (p : List ℕ) : List (List ℕ) :=\n  List.rec [] (fun a tail rest => tail :: rest.map (a :: ·)) p\n\nprivate def crimMoves (p : List ℕ) : List (List ℕ) :=\n  crimRowMoves p ++ (crimRowMoves (crimConjugate p)).map crimConjugate\n\n-- Each legal move removes at least one cell from a partition.\n-- Fuel equal to the total cell count suffices for normal-play evaluation.\nprivate def crimWinningAtFuel : ℕ → List ℕ → Bool :=\n  Nat.rec (motive := fun _ => List ℕ → Bool)\n    (fun _ => false)\n    (fun _ previous p => (crimMoves p).any (fun q => !(previous q)))\n\n-- The list consists of the side lengths of the outer hooks, in order.\n-- Its empty case represents the final one-cell partition.\n-- A hook has Durfee length one. The inner part must fit into its tail\n-- of ones, and its maximum row length must be strictly less than m.\nprivate def crimOddHookStack : List ℕ → Option (List ℕ) :=\n  List.rec (motive := fun _ => Option (List ℕ)) (some [1])\n    (fun m _ innerResult =>\n      match innerResult with\n      | none => none\n      | some inner =>\n        if m % 2 = 1 ∧ inner.length < m ∧ crimPart inner 0 < m then\n          some (m :: (inner.map (fun a => a + 1) ++\n            List.replicate (m - 1 - inner.length) 1))\n        else none)\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : List ℕ, crimIsPartition p → crimParitySelfConjugate p →\n    (crimWinningAtFuel p.sum p = true ↔\n      ∃ hookSizes : List ℕ, crimOddHookStack hookSizes = some p)\n",
+    "state": "preparing",
+    "target_digest": "554bc0548dd1d19785a6d0ee12edbcebdff9d9938630c254c15b7e0ef643de57"
+  },
+  "target_id": "proposition"
+}
