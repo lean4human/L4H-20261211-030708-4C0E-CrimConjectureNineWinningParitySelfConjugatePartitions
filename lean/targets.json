@@ -24,6 +24,30 @@
           "value": "该猜想将为整个奇偶自共轭分拆族给出正常玩法下必胜局面的精确结构分类，该分拆族包含自共轭分拆和部件值及其重数均为偶数的分拆。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty position meets the parity hypothesis and loses with no legal move. With zero additional hooks, the stack is the one-cell partition, which wins by moving to the empty position.",
+        "correspondence": {
+          "conclusion": "Under both hypotheses, the target asserts that the position is winning exactly when some finite list of positive odd hook side lengths produces the position by legal stacking onto a single cell.",
+          "correspondence": "The two implications are the two directions of the Lean biconditional. Cell-count fuel covers every legal continuation, and recursively adding the outermost hook implements the source stack with its fit conditions.",
+          "definitions": "The target uses positive weakly decreasing parts, conjugate column heights, coordinatewise equality of parity, normal CRIM row and column deletion, and the Durfee stack restricted to odd self-conjugate hooks.",
+          "hypotheses": "The outer list must be a partition and must agree in parity with its conjugate at every coordinate. Missing parts have value zero, which implements the all-coordinate comparison with finitary lists.",
+          "reviewer": "site-review-93EW9f55Xvyfzb0Jo9uTofx_hx_Mw_-wRR2FxJfcGkQ",
+          "scope": "The statement covers all finite partition sizes. The reported computation through size fifty and the preceding conditional observation provide context for the independently numbered conjecture.",
+          "source_statement": "Section 5.1 on page 20 asks for the full winning-position classification inside the parity self-conjugate family. Conjecture Nine states the classification in both directions."
+        },
+        "dependencies": "The mathematical comparison uses sections 2.1, 2.2, 2.3, 3 and 5.1 of the same original preprint. The target defines the game and stack internally and imports Mathlib for the list and natural-number operations.",
+        "domains": "Partitions are finite weakly decreasing lists of strictly positive natural parts, with the empty list representing the partition of zero. The hook list is finite and successful construction enforces positive odd sides.",
+        "evidence": {
+          "audit_sha256": "0c7add656df532ac24f7946135e76ff93a0c36c111a5b8cbc5b7116158e308ed",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f123e8b2158ae8d7b234b3b13b78aa8e825ca3364eb1cef4441595fee2a9652f"
+        },
+        "nonvacuity": "The empty partition and the one-cell partition meet both hypotheses and give different game outcomes. A side-three outer hook stacked onto one cell also gives the valid partition with parts three, two and one.",
+        "preparer": "site-publication-abb75718e35f5ae3b006e2a191143946a8958b7a",
+        "reviewer": "site-review-93EW9f55Xvyfzb0Jo9uTofx_hx_Mw_-wRR2FxJfcGkQ",
+        "source_sha256": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4",
+        "target_digest": "554bc0548dd1d19785a6d0ee12edbcebdff9d9938630c254c15b7e0ef643de57"
+      },
       "source": {
         "authors": [
           "Ina Bašić",
@@ -36,7 +60,7 @@
         "revision": "abb75718e35f5ae3b006e2a191143946a8958b7a",
         "sha256": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "554bc0548dd1d19785a6d0ee12edbcebdff9d9938630c254c15b7e0ef643de57"
     }
   }
