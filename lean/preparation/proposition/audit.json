@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Both conjuncts of the partition premise hold on the empty list. Its first part defaults to zero, so its conjugate has zero columns and is also empty.",
+      "clause": "partition-domain",
+      "conclusion": "For a valid partition, the first part is the number of columns, and filtering the rows by the zero-based column coordinate produces the same column heights as the source definition.",
+      "definitions": "Pairwise reverse inequality gives weakly decreasing parts, and strict positivity gives the positive summands used in the paper. The conjugate list counts the height of each successive column.",
+      "dependencies": "Section 2.1 supplies the partition, empty partition and conjugation definitions. The target uses finite list operations and natural-number order from Mathlib.",
+      "hypotheses": "Weak decrease and positive parts are the only restrictions of the partition premise. Parity agreement is imposed by the separate second premise of the complete target.",
+      "nonvacuity": "The list with one part equal to one gives a positive nonempty partition and passes the premise. Repetitions of positive parts are permitted by the weak inequality.",
+      "quantifiers": "The outer quantifier in the target ranges over all finite natural-number lists, and the partition premise filters the domain to exactly the finite partitions in Section 2.1.",
+      "scope_and_credit": "The definitions come from Section 2.1 of the preprint by Bašić, Gottlieb and Krnc and support the domain of their Conjecture Nine.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list and its conjugate agree at every coordinate. Coordinates after both lists end compare two zeros, and a coordinate missing from just one side must have even value on the other.",
+      "clause": "parity-self-conjugacy",
+      "conclusion": "The parity predicate is equivalent to the coordinatewise congruence in Section 5.1 when each missing part is zero. Repeated parts and trailing even parts are included.",
+      "definitions": "The part accessor supplies zero after a list ends. The conjugate accessor counts rows reaching a column and equality of residues modulo two expresses parity agreement.",
+      "dependencies": "Sections 2.1 and 5.1 fix conjugation and parity self-conjugacy. The authors explicitly include quadrated partitions, which supports the zero extension at unmatched coordinates.",
+      "hypotheses": "The coordinate formula is used on valid partitions under the preceding partition premise. There is no requirement for the original and conjugate to have equal lengths.",
+      "nonvacuity": "The single-cell partition is self-conjugate. A non-square rectangle with four rows of length two also satisfies the parity premise, since each part on both sides is even.",
+      "quantifiers": "The source compares all positive coordinates and Lean compares all natural coordinates. Subtracting one from each source coordinate gives exactly the Lean coordinates.",
+      "scope_and_credit": "The parity condition is the one introduced by Bašić, Gottlieb and Krnc immediately before Conjecture Nine, including the common generalization they describe there.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty diagram has no legal move and is assigned loss. In a one-cell diagram either permitted deletion leads to the empty position, so the starting player wins.",
+      "clause": "normal-play-crim",
+      "conclusion": "Fuel equal to the sum of the parts covers every move sequence, since each move reduces the number of cells. The recursion gives the source meaning of a winning position.",
+      "definitions": "The row move list deletes each part in turn. Column deletion conjugates the input, deletes one part, and conjugates the result. The Boolean recursion implements winning play.",
+      "dependencies": "Section 2.3 defines the normal-play outcome and Section 3 supplies the CRIM move set. The evaluator uses these rules and finite list operations.",
+      "hypotheses": "For valid partitions a row or column deletion removes at least one cell, keeps the parts in partition order, and yields a position to which the same move rules apply.",
+      "nonvacuity": "The single cell has a winning option and the empty diagram has none. Both are eligible partitions and distinguish the two normal-play outcomes.",
+      "quantifiers": "The recursion examines every legal next position of each valid partition. One losing successor suffices for a next-player win, as required by finite normal play.",
+      "scope_and_credit": "The next-player outcome is the normal-play result defined by the preprint authors. Conjecture Nine asks about this winner predicate across parity self-conjugate positions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty hook list yields the final single cell. A side of one cannot wrap a nonempty inner partition. If the inner partition fills the hook tail, no unused rows are appended.",
+      "clause": "defined-odd-hook-stack",
+      "conclusion": "Successful recursion yields the prescribed stack by wrapping the current inner partition in the next hook. The recurrence keeps the first part and reproduces the increased and unchanged tail portions.",
+      "definitions": "A self-conjugate hook with side length m has Durfee length one and m minus one tail entries equal to one. Stacking adds one to each inner row and retains the unused tail entries.",
+      "dependencies": "Section 2.2 gives the hook form and Section 5.1 gives the partial stack and its extension to several factors. Observation Two confirms how the authors use the final single-cell factor.",
+      "hypotheses": "For the inner nonempty partition, the number of its rows and its maximum part must each be strictly smaller than the outer side. These are the two Durfee fit conditions at length one.",
+      "nonvacuity": "An outer hook of side three accepts the one-cell inner partition and gives parts three, two and one. This exemplifies a valid nonempty witness independently of the winning predicate.",
+      "quantifiers": "The existential witness in the target ranges over finite lists of outer-to-inner hook side lengths. Every successful step requires an odd side and a well-defined stack.",
+      "scope_and_credit": "The stack operation and the use of odd self-conjugate hooks come from the same original paper. Its reported associative convention gives the order used by the right-nested recurrence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty partition is eligible, loses, and has no stack witness. The one-cell partition is eligible, wins, and has the witness with zero extra hook factors.",
+      "clause": "conjecture-nine-equivalence",
+      "conclusion": "The biconditional requires that any eligible winning position have a stack witness and that any eligible position with a stack witness be winning. This preserves both directions of Conjecture Nine.",
+      "definitions": "Partition admissibility and coordinatewise parity agreement determine the domain. The equivalence compares winning normal CRIM play with existence of the specified partial stack ending in a single cell.",
+      "dependencies": "The claim uses the game and stack definitions from the paper. Observation Two assumes Conjecture Eight and treats sufficiency only. The finite verification is distinct from the universal proof obligation.",
+      "hypotheses": "Both directions apply under the same partition and parity premises. The verification through size fifty is reported separately and supplies no mathematical premise in the target.",
+      "nonvacuity": "The partition and parity premises hold for the empty and one-cell inputs. A legal outer side of three also certifies that the existential construction can use a genuinely larger stack.",
+      "quantifiers": "The universal quantifier covers each finite partition satisfying both premises, and the existential quantifier on the stack side covers any finite number of qualifying hooks.",
+      "scope_and_credit": "This is Conjecture Nine posed by Ina Bašić, Eric Gottlieb and Matjaž Krnc in Section 5.1 on page 20 of arXiv version one. The source credit covers the conjecture and the finite checks.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f123e8b2158ae8d7b234b3b13b78aa8e825ca3364eb1cef4441595fee2a9652f",
+  "repository": "lean4human/L4H-20261211-030708-4C0E-CrimConjectureNineWinningParitySelfConjugatePartitions",
+  "reviewer_operation": "site-review-93EW9f55Xvyfzb0Jo9uTofx_hx_Mw_-wRR2FxJfcGkQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The complete conjecture is the passage defining parity self-conjugacy and the statement of Conjecture Nine on page 20 of arXiv version one. The frozen manuscript and Lean file preserve the entire quantifier domain, residue condition, normal-play winner predicate, and biconditional with a finite, defined stack of odd self-conjugate hooks ending in one cell. Sections 2.1, 2.2, 2.3, 3 and 5.1 supply each required definition. The zero extension makes the all-index comparison precise and respects the two families the authors name. The nearby conditional observation and the reported size-fifty verification are distinct from the universally quantified target.",
+  "source_digest": "0a0fd3b6578a1bf863cd1b09a8b5a078f89a4677be8d0393c90ea9d70ddd81f4",
+  "target_id": "proposition"
+}
